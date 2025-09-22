@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Job Portal – HTML/CSS/JS</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          colors: {
+            brand: {
+              50:'#eef2ff', 100:'#e0e7ff', 200:'#c7d2fe', 300:'#a5b4fc',
+              400:'#818cf8', 500:'#6366f1', 600:'#4f46e5', 700:'#4338ca',
+              800:'#3730a3', 900:'#312e81'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Subtle scrollbar styling */
+    * { scrollbar-width: thin; scrollbar-color: #6366f1 #111827; }
+    *::-webkit-scrollbar { width: 8px; height: 8px; }
+    *::-webkit-scrollbar-thumb { background: #6366f1; border-radius: 20px; }
+    *::-webkit-scrollbar-track { background: #0b1220; }
+    /* Simple modal open animation */
+    .modal-open { animation: pop 140ms ease-out; }
+    @keyframes pop {
+      from { transform: translateY(10px) scale(0.98); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .tag {
+      background: linear-gradient(135deg, rgba(99,102,241,0.12), rgba(139,92,246,0.12));
+      color: #a5b4fc;
+      border: 1px solid rgba(99,102,241,0.25);
+    }
+    .soft-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.05));
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(6px);
+    }
+    .btn {
+      transition: transform 120ms ease;
+    }
+    .btn:active { transform: translateY(1px); }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-brand-900 text-slate-100 font-sans">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <header class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <div class="flex items-center gap-3">
+        <div class="h-10 w-10 rounded-xl bg-gradient-to-br from-brand-400 to-violet-500 grid place-items-center shadow-lg shadow-violet-900/30">
+          <!-- Briefcase Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-slate-50" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10 2a2 2 0 00-2 2v2H5a3 3 0 00-3 3v1h20V9a3 3 0 00-3-3h-3V4a2 2 0 00-2-2h-4zm0 4V4h4v2h-4z"></path>
+            <path d="M22 11H2v6a3 3 0 003 3h14a3 3 0 003-3v-6zM9 14h6a1 1 0 010 2H9a1 1 0 110-2z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight">NovaHire Job Portal</h1>
+          <p class="text-slate-400 text-sm">Search, apply, and manage jobs. Recruiters can post and update roles.</p>
+        </div>
+      </div>
+      <!-- Role Switcher -->
+      <div class="flex items-center gap-3">
+        <div class="soft-card rounded-xl p-1 inline-flex">
+          <button id="btnSeeker" class="px-4 py-2 rounded-lg text-sm font-medium btn">Job Seeker</button>
+          <button id="btnRecruiter" class="px-4 py-2 rounded-lg text-sm font-medium btn">Recruiter</button>
+        </div>
+        <button id="btnReset" class="hidden md:inline-flex btn items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-red-500/10 hover:bg-red-500/20 text-red-300 border border-red-400/30">
+          <span>Reset Demo Data</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Controls -->
+    <section class="mt-6 soft-card rounded-2xl p-4 md:p-5">
+      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <!-- Search -->
+        <div class="flex-1">
+          <label for="searchInput" class="sr-only">Search</label>
+          <div class="relative">
+            <input id="searchInput" type="text" placeholder="Search by title, company, or location..."
+              class="w-full rounded-xl bg-white/5 border border-white/10 placeholder-slate-400 text-slate-100 px-10 py-3 focus:outline-none focus:ring-2 focus:ring-brand-400/60" />
+            <div class="absolute left-3 top-0 h-full grid place-items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M10 4a6 6 0 104.472 10.028l4.25 4.25a1 1 0 001.415-1.415l-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z"/>
+              </svg>
+            </div>
+          </div>
+        </div>
+        <!-- Filters -->
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="typeFilter" class="rounded-xl bg-white/5 border border-white/10 text-slate-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400/60">
+            <option value="">All Types</option>
+            <option>Full-time</option>
+            <option>Part-time</option>
+            <option>Contract</option>
+            <option>Internship</option>
+            <option>Remote</option>
+          </select>
+          <select id="sortSelect" class="rounded-xl bg-white/5 border border-white/10 text-slate-100 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400/60">
+            <option value="date_desc">Newest</option>
+            <option value="date_asc">Oldest</option>
+            <option value="salary_desc">Salary: High to Low</option>
+            <option value="salary_asc">Salary: Low to High</option>
+          </select>
+          <button id="btnClear" class="btn rounded-xl px-3 py-2 bg-white/5 hover:bg-white/10 text-slate-200 border border-white/10 text-sm">Clear</button>
+          <button id="btnSaved" class="btn rounded-xl px-3 py-2 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 text-sm">Saved <span id="savedCount" class="ml-1 opacity-75">(0)</span></button>
+          <button id="btnApplications" class="btn rounded-xl px-3 py-2 bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 text-sm">My Applications <span id="appCount" class="ml-1 opacity-75">(0)</span></button>
+          <button id="btnAddJob" class="hidden btn items-center gap-2 rounded-xl px-3 py-2 bg-brand-500 hover:bg-brand-600 text-white text-sm shadow shadow-brand-900/30">
+            <span>Post a Job</span>
+          </button>
+        </div>
+      </div>
+      <!-- Active view notice -->
+      <div id="viewBadge" class="hidden mt-3 text-xs text-slate-300"></div>
+    </section>
+
+    <!-- List -->
+    <main class="mt-6">
+      <div id="jobsContainer" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6"></div>
+      <div id="emptyState" class="hidden text-center soft-card rounded-2xl p-10 mt-6">
+        <p class="text-slate-300">No jobs found. Try adjusting your search or filters.</p>
+      </div>
+      <div class="mt-6 flex justify-center">
+        <button id="btnLoadMore" class="btn hidden rounded-xl px-4 py-2 bg-white/5 hover:bg-white/10 text-slate-100 border border-white/10">Load more</button>
+      </div>
+    </main>
+
+    <!-- README / Instructions -->
+    <section class="mt-10 soft-card rounded-2xl p-5">
+      <details>
+        <summary class="cursor-pointer text-slate-100 font-semibold">README (Approach, How to run, Notes)</summary>
+        <div class="mt-4 space-y-3 text-slate-300 text-sm leading-relaxed">
+          <p>Overview: This is a single-file Job Portal built with HTML, CSS (Tailwind), and vanilla JavaScript. It fetches jobs from https://jsonfakery.com/jobs, lets recruiters add/update/delete (locally), and lets job seekers search, filter, sort, save, and apply.</p>
+          <ul class="list-disc ml-6">
+            <li>Roles: Recruiter (manage postings), Job Seeker (save/apply).</li>
+            <li>Search/Filter/Sort: keyword search, type filter, sort by date or salary.</li>
+            <li>Details + Apply: view full description; apply with a simple form.</li>
+            <li>Local persistence: custom jobs, hidden jobs, saves and applications are stored in your browser.</li>
+          </ul>
+          <p>How to run locally:</p>
+          <ol class="list-decimal ml-6">
+            <li>Create index.html and paste this entire code.</li>
+            <li>Open index.html in a browser (no build tools needed).</li>
+          </ol>
+          <p>Submitting (GitHub/CodeSandbox/Live):</p>
+          <ul class="list-disc ml-6">
+            <li>GitHub: Create a repo, add this index.html, push, and share the link.</li>
+            <li>CodeSandbox: Create a Static template, paste into index.html, share the link.</li>
+            <li>Netlify/Vercel: Deploy the single file and share the live URL.</li>
+            <li>Record a short screen video and make it public in Google Drive, then submit the form.</li>
+          </ul>
+
+
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <!-- Job Details Modal -->
+  <div id="modalDetails" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/60"></div>
+    <div class="relative max-w-3xl mx-auto my-8">
+      <div class="modal-open soft-card rounded-2xl p-6 bg-slate-900/60">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <h3 id="detailsTitle" class="text-xl md:text-2xl font-bold"></h3>
+            <p id="detailsCompany" class="text-slate-300 mt-1"></p>
+            <div class="flex flex-wrap gap-2 mt-3" id="detailsTags"></div>
+          </div>
+          <button id="closeDetails" class="btn rounded-lg bg-white/5 hover:bg-white/10 p-2">
+            <span class="sr-only">Close</span>✕
+          </button>
+        </div>
+        <p id="detailsMeta" class="mt-3 text-sm text-slate-400"></p>
+        <div id="detailsDesc" class="prose prose-invert mt-5 max-w-none"></div>
+        <div class="mt-6 flex flex-wrap gap-3 justify-end">
+          <button id="detailsApply" class="btn rounded-xl px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white">Apply</button>
+          <button id="detailsSave" class="btn rounded-xl px-4 py-2 bg-white/5 hover:bg-white/10 text-slate-100 border border-white/10">Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post/Edit Job Modal -->
+  <div id="modalJob" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/60"></div>
+    <div class="relative max-w-2xl mx-auto my-8">
+      <form id="jobForm" class="modal-open soft-card rounded-2xl p-6 bg-slate-900/60">
+        <div class="flex items-center justify-between">
+          <h3 id="jobFormTitle" class="text-xl font-bold">Post a Job</h3>
+          <button type="button" id="closeJobModal" class="btn rounded-lg bg-white/5 hover:bg-white/10 p-2">✕</button>
+        </div>
+        <div class="grid md:grid-cols-2 gap-4 mt-4">
+          <div>
+            <label class="text-sm text-slate-300">Job Title</label>
+            <input required name="title" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="e.g., Frontend Developer" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Company</label>
+            <input required name="company" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="e.g., NovaTech" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Location</label>
+            <input required name="location" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="e.g., Remote / New York" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Type</label>
+            <select required name="type" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+              <option>Full-time</option>
+              <option>Part-time</option>
+              <option>Contract</option>
+              <option>Internship</option>
+              <option>Remote</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Salary (USD)</label>
+            <input name="salary" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="e.g., 90000" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Posted Date</label>
+            <input name="postedAt" type="date" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="text-sm text-slate-300">Skills (comma separated)</label>
+            <input name="skills" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="JavaScript, React, CSS" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="text-sm text-slate-300">Description</label>
+            <textarea required name="description" rows="5" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="Role overview, responsibilities, and requirements..."></textarea>
+          </div>
+        </div>
+        <div class="mt-5 flex justify-end gap-3">
+          <button type="button" id="cancelJob" class="btn rounded-xl px-4 py-2 bg-white/5 hover:bg-white/10">Cancel</button>
+          <button type="submit" class="btn rounded-xl px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Apply Modal -->
+  <div id="modalApply" class="hidden fixed inset-0 z-50">
+    <div class="absolute inset-0 bg-black/60"></div>
+    <div class="relative max-w-2xl mx-auto my-8">
+      <form id="applyForm" class="modal-open soft-card rounded-2xl p-6 bg-slate-900/60">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xl font-bold">Apply for this job</h3>
+          <button type="button" id="closeApplyModal" class="btn rounded-lg bg-white/5 hover:bg-white/10 p-2">✕</button>
+        </div>
+        <p id="applyJobHeading" class="text-slate-300 mt-1 text-sm"></p>
+        <div class="grid md:grid-cols-2 gap-4 mt-4">
+          <div>
+            <label class="text-sm text-slate-300">Full Name</label>
+            <input required name="name" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="Your name" />
+          </div>
+          <div>
+            <label class="text-sm text-slate-300">Email</label>
+            <input required type="email" name="email" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="you@example.com" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="text-sm text-slate-300">Resume URL</label>
+            <input name="resume" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="https://link-to-your-resume" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="text-sm text-slate-300">Cover Letter</label>
+            <textarea name="cover" rows="5" class="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2" placeholder="Short note to the recruiter..."></textarea>
+          </div>
+        </div>
+        <div class="mt-5 flex justify-end gap-3">
+          <button type="button" id="cancelApply" class="btn rounded-xl px-4 py-2 bg-white/5 hover:bg-white/10">Cancel</button>
+          <button type="submit" class="btn rounded-xl px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Saved & Applications Drawers -->
+  <div id="drawerOverlay" class="hidden fixed inset-0 z-40 bg-black/60"></div>
+  <aside id="drawer" class="hidden fixed z-50 top-0 right-0 h-full w-full max-w-lg soft-card p-5 overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 id="drawerTitle" class="text-xl font-bold">Saved Jobs</h3>
+      <button id="closeDrawer" class="btn rounded-lg bg-white/5 hover:bg-white/10 p-2">✕</button>
+    </div>
+    <div id="drawerContent" class="mt-4 space-y-3"></div>
+  </aside>
+
+  <!-- Toasts -->
+  <div id="toasts" class="fixed z-[60] top-4 right-4 space-y-2"></div>
+
+  <script>
+    // --- State & Storage Helpers ---
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+    const LS = {
+      get: (k, fallback) => {
+        try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
+        catch { return fallback; }
+      },
+      set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+      del: (k) => localStorage.removeItem(k),
+    };
+
+    const KEY_ROLE = 'cc_role';
+    const KEY_JOBS_CUSTOM = 'cc_jobs_custom';
+    const KEY_JOBS_HIDDEN = 'cc_jobs_hidden';
+    const KEY_BOOKMARKS = 'cc_bookmarks';
+    const KEY_APPS = 'cc_applications';
+
+    const state = {
+      role: LS.get(KEY_ROLE, 'seeker'), // 'seeker' | 'recruiter'
+      jobsFetched: [],
+      jobsCustom: LS.get(KEY_JOBS_CUSTOM, []),
+      jobsHidden: new Set(LS.get(KEY_JOBS_HIDDEN, [])),
+      bookmarks: new Set(LS.get(KEY_BOOKMARKS, [])),
+      applications: LS.get(KEY_APPS, {}), // jobId -> application
+      query: '',
+      type: '',
+      sort: 'date_desc',
+      view: 'all', // 'all' | 'saved' | 'applications'
+      page: 1,
+      perPage: 9,
+      selectedJob: null,
+      editJobId: null,
+    };
+
+    function persist() {
+      LS.set(KEY_ROLE, state.role);
+      LS.set(KEY_JOBS_CUSTOM, state.jobsCustom);
+      LS.set(KEY_JOBS_HIDDEN, [...state.jobsHidden]);
+      LS.set(KEY_BOOKMARKS, [...state.bookmarks]);
+      LS.set(KEY_APPS, state.applications);
+    }
+
+    function toast(msg, type='default') {
+      const wrap = document.createElement('div');
+      const colors = {
+        default: 'bg-slate-800/90 border-slate-700 text-slate-100',
+        success: 'bg-emerald-600/90 border-emerald-500 text-white',
+        danger: 'bg-rose-600/90 border-rose-500 text-white',
+        info: 'bg-cyan-600/90 border-cyan-500 text-white',
+      }[type] || 'bg-slate-800/90 border-slate-700 text-slate-100';
+
+      wrap.className = `rounded-xl px-4 py-3 border shadow-lg ${colors}`;
+      wrap.textContent = msg;
+      $('#toasts').appendChild(wrap);
+      setTimeout(() => {
+        wrap.style.transition = 'opacity 200ms ease';
+        wrap.style.opacity = '0';
+        setTimeout(() => wrap.remove(), 250);
+      }, 1800);
+    }
+
+    // --- Utilities ---
+    const uid = () => (crypto?.randomUUID?.() || ('id-' + Date.now() + '-' + Math.random().toString(16).slice(2)));
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+    function relativeDate(dateStr) {
+      const d = new Date(dateStr);
+      if (isNaN(d)) return 'Recently';
+      const diff = (Date.now() - d.getTime()) / 1000;
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return Math.floor(diff/60) + 'm ago';
+      if (diff < 86400) return Math.floor(diff/3600) + 'h ago';
+      if (diff < 2592000) return Math.floor(diff/86400) + 'd ago';
+      return d.toLocaleDateString();
+    }
+    function parseSalary(val) {
+      if (!val && val !== 0) return 0;
+      const m = String(val).replace(/[^0-9\-–—]/g, ' ').trim().split(/\s+/).map(Number).filter(Boolean);
+      if (m.length === 0) return 0;
+      if (m.length === 1) return m[0];
+      return Math.round((m[0] + m[m.length - 1]) / 2);
+    }
+
+    // --- Data Mapping ---
+    function mapRemoteJob(j) {
+      const title = j.title || j.role || 'Untitled Role';
+      const company = j.company || j.company_name || j.organization || 'Company';
+      const location = j.location || j.city || j.country || 'Remote';
+      const type = j.type || j.employment_type || 'Full-time';
+      const salary = j.salary || j.compensation || j.pay || '';
+      const postedAt = j.posted_at || j.created_at || j.date || randomRecentDate();
+      const description = j.description || j.summary || j.about || 'No description provided.';
+      const skills = Array.isArray(j.skills || j.tags) ? (j.skills || j.tags) : [];
+      const id = j.id || j.uuid || uid();
+      return { id: String(id), title, company, location, type, salary, postedAt, description, skills, source: 'remote' };
+    }
+
+    function randomRecentDate() {
+      const days = Math.floor(Math.random() * 21) + 3; // 3-24 days ago
+      const d = new Date(Date.now() - days * 86400000);
+      return d.toISOString();
+    }
+
+    // Sample fallback data (small)
+    const SAMPLE = [
+      {
+        id: uid(), title: 'Frontend Developer', company: 'NovaTech',
+        location: 'Remote', type: 'Full-time', salary: '90000',
+        postedAt: randomRecentDate(),
+        description: 'Build delightful UI components and ship features with performance and accessibility in mind.',
+        skills: ['JavaScript','HTML','CSS','React'], source: 'sample'
+      },
+      {
+        id: uid(), title: 'Backend Engineer', company: 'DataForge',
+        location: 'Berlin, DE (Hybrid)', type: 'Contract', salary: '100000 - 120000',
+        postedAt: randomRecentDate(),
+        description: 'Design APIs, optimize databases, and scale systems to millions of requests.',
+        skills: ['Node.js','PostgreSQL','REST','Docker'], source: 'sample'
+      },
+      {
+        id: uid(), title: 'UX Designer', company: 'FlowCraft',
+        location: 'New York, USA', type: 'Part-time', salary: '70000',
+        postedAt: randomRecentDate(),
+        description: 'Create intuitive flows and prototypes. Collaborate closely with engineers and PMs.',
+        skills: ['Figma','Prototyping','User Research'], source: 'sample'
+      }
+    ];
+
+    // --- Fetch Remote Jobs ---
+    async function loadJobs() {
+      try {
+        const res = await fetch('https://jsonfakery.com/jobs');
+        if (!res.ok) throw new Error('Network error');
+        const data = await res.json();
+        // Expecting array
+        const arr = Array.isArray(data) ? data : (Array.isArray(data?.data) ? data.data : []);
+        state.jobsFetched = arr.slice(0, 50).map(mapRemoteJob); // keep small
+      } catch (e) {
+        state.jobsFetched = SAMPLE;
+        toast('Using sample data (API unavailable)', 'info');
+      } finally {
+        renderAll();
+      }
+    }
+
+    // --- Filters & Views ---
+    function getAllJobs() {
+      const hidden = state.jobsHidden;
+      const all = [...state.jobsCustom, ...state.jobsFetched].filter(j => !hidden.has(j.id));
+      return all;
+    }
+
+    function applyFilters(jobs) {
+      let out = jobs;
+      if (state.view === 'saved') {
+        out = out.filter(j => state.bookmarks.has(j.id));
+      }
+      if (state.view === 'applications') {
+        out = out.filter(j => state.applications[j.id]);
+      }
+      if (state.query) {
+        const q = state.query.toLowerCase();
+        out = out.filter(j =>
+          j.title.toLowerCase().includes(q) ||
+          j.company.toLowerCase().includes(q) ||
+          (j.location || '').toLowerCase().includes(q)
+        );
+      }
+      if (state.type) {
+        out = out.filter(j => (j.type || '').toLowerCase() === state.type.toLowerCase());
+      }
+      switch (state.sort) {
+        case 'date_desc':
+          out.sort((a,b) => new Date(b.postedAt) - new Date(a.postedAt)); break;
+        case 'date_asc':
+          out.sort((a,b) => new Date(a.postedAt) - new Date(b.postedAt)); break;
+        case 'salary_desc':
+          out.sort((a,b) => parseSalary(b.salary) - parseSalary(a.salary)); break;
+        case 'salary_asc':
+          out.sort((a,b) => parseSalary(a.salary) - parseSalary(b.salary)); break;
+      }
+      return out;
+    }
+
+    // --- Rendering ---
+    function jobTag(text) {
+      return `<span class="tag text-xs px-2 py-1 rounded-md">${text}</span>`;
+    }
+
+    function jobCard(j) {
+      const applied = !!state.applications[j.id];
+      const saved = state.bookmarks.has(j.id);
+      const canEdit = state.role === 'recruiter' && state.jobsCustom.some(c => c.id === j.id);
+      const canDelete = state.role === 'recruiter';
+      return `
+        <article class="soft-card rounded-2xl p-5 flex flex-col h-full">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-semibold text-lg leading-tight">${escapeHTML(j.title)}</h3>
+              <p class="text-slate-300 text-sm mt-1">${escapeHTML(j.company)} • ${escapeHTML(j.location || 'Remote')}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${applied ? '<span class="text-emerald-300 text-xs font-semibold border border-emerald-400/40 px-2 py-1 rounded-md">Applied</span>' : ''}
+              <span class="text-slate-400 text-xs">${relativeDate(j.postedAt)}</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mt-3">
+            ${j.type ? jobTag(j.type) : ''}
+            ${j.salary ? jobTag('$' + escapeHTML(String(j.salary))) : ''}
+            ${(j.skills || []).slice(0,3).map(s => jobTag(escapeHTML(s))).join('')}
+          </div>
+
+          <p class="text-slate-300 text-sm mt-3 line-clamp-3">${escapeHTML(j.description || 'No description provided.')}</p>
+
+          <div class="mt-auto pt-4 flex flex-wrap gap-2">
+            <button data-action="details" data-id="${j.id}" class="btn px-3 py-2 rounded-lg bg-white/5 hover:bg-white/10 text-slate-100 border border-white/10 text-sm">Details</button>
+            ${state.role === 'seeker' ? `
+              <button data-action="apply" data-id="${j.id}" class="btn px-3 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40 text-sm">Apply</button>
+              <button data-action="save" data-id="${j.id}" class="btn px-3 py-2 rounded-lg ${saved ? 'bg-yellow-500/30 text-yellow-100 border-yellow-400/50 hover:bg-yellow-500/40' : 'bg-white/5 text-slate-100 hover:bg-white/10 border-white/10'} text-sm">${saved ? 'Unsave' : 'Save'}</button>
+            ` : ''}
+            ${state.role === 'recruiter' ? `
+              ${canEdit ? `<button data-action="edit" data-id="${j.id}" class="btn px-3 py-2 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/40 text-sm">Edit</button>` : ''}
+              ${canDelete ? `<button data-action="delete" data-id="${j.id}" class="btn px-3 py-2 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 border border-rose-400/40 text-sm">${j.source==='remote' ? 'Hide' : 'Delete'}</button>` : ''}
+            ` : ''}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderAll() {
+      // Role controls
+      $('#btnSeeker').className = 'px-4 py-2 rounded-lg text-sm font-medium btn ' + (state.role === 'seeker' ? 'bg-brand-500 text-white' : 'bg-white/5 text-slate-100 hover:bg-white/10');
+      $('#btnRecruiter').className = 'px-4 py-2 rounded-lg text-sm font-medium btn ' + (state.role === 'recruiter' ? 'bg-brand-500 text-white' : 'bg-white/5 text-slate-100 hover:bg-white/10');
+      $('#btnAddJob').classList.toggle('hidden', state.role !== 'recruiter');
+      $('#btnReset').classList.toggle('hidden', state.role !== 'recruiter');
+
+      // View badge
+      const badge = $('#viewBadge');
+      if (state.view === 'saved') {
+        badge.textContent = 'Viewing: Saved jobs';
+        badge.classList.remove('hidden');
+      } else if (state.view === 'applications') {
+        badge.textContent = 'Viewing: My applications';
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      // Counts
+      $('#savedCount').textContent = `(${state.bookmarks.size})`;
+      $('#appCount').textContent = `(${Object.keys(state.applications).length})`;
+
+      // Data
+      let jobs = applyFilters(getAllJobs());
+
+      // Pagination
+      const total = jobs.length;
+      const end = state.page * state.perPage;
+      const paged = jobs.slice(0, end);
+      $('#btnLoadMore').classList.toggle('hidden', end >= total || total === 0);
+      $('#btnLoadMore').textContent = end >= total ? 'All loaded' : 'Load more';
+
+      // Render
+      const container = $('#jobsContainer');
+      container.innerHTML = paged.map(jobCard).join('');
+
+      // Empty state
+      $('#emptyState').classList.toggle('hidden', paged.length > 0);
+
+      // Wire card buttons
+      container.querySelectorAll('button[data-action]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          const job = getAllJobs().find(x => x.id === id);
+          if (!job && action !== 'delete') return;
+
+          if (action === 'details') openDetails(job);
+          if (action === 'apply') openApply(job);
+          if (action === 'save') toggleSave(id);
+          if (action === 'edit') openJobForm(job);
+          if (action === 'delete') deleteJob(id);
+        });
+      });
+
+      persist();
+    }
+
+    function openDetails(job) {
+      state.selectedJob = job;
+      $('#detailsTitle').textContent = job.title;
+      $('#detailsCompany').textContent = `${job.company} • ${job.location || 'Remote'}`;
+      $('#detailsTags').innerHTML = `
+        ${job.type ? jobTag(job.type) : ''} ${job.salary ? jobTag('$' + job.salary) : ''}
+        ${(job.skills || []).map(s => jobTag(escapeHTML(s))).join('')}
+      `;
+      $('#detailsMeta').textContent = `Posted ${relativeDate(job.postedAt)}`;
+      $('#detailsDesc').innerHTML = `<p class="leading-relaxed">${escapeHTML(job.description || 'No description provided.')}</p>`;
+      const saved = state.bookmarks.has(job.id);
+      $('#detailsSave').textContent = saved ? 'Unsave' : 'Save';
+      $('#detailsApply').classList.toggle('hidden', state.role !== 'seeker');
+      $('#modalDetails').classList.remove('hidden');
+    }
+    function closeDetails(){ $('#modalDetails').classList.add('hidden'); state.selectedJob = null; }
+
+    function openJobForm(job=null) {
+      state.editJobId = job ? job.id : null;
+      $('#jobFormTitle').textContent = job ? 'Edit Job' : 'Post a Job';
+      const f = $('#jobForm');
+      f.title.value = job?.title || '';
+      f.company.value = job?.company || '';
+      f.location.value = job?.location || '';
+      f.type.value = job?.type || 'Full-time';
+      f.salary.value = job?.salary || '';
+      f.postedAt.value = job?.postedAt ? (new Date(job.postedAt)).toISOString().slice(0,10) : '';
+      f.skills.value = (job?.skills || []).join(', ');
+      f.description.value = job?.description || '';
+      $('#modalJob').classList.remove('hidden');
+    }
+    function closeJobForm(){ $('#modalJob').classList.add('hidden'); state.editJobId = null; }
+
+    function openApply(job) {
+      if (state.role !== 'seeker') { toast('Switch to Job Seeker to apply', 'info'); return; }
+      state.selectedJob = job;
+      $('#applyJobHeading').textContent = `${job.title} • ${job.company}`;
+      const app = state.applications[job.id];
+      const f = $('#applyForm');
+      f.name.value = app?.name || '';
+      f.email.value = app?.email || '';
+      f.resume.value = app?.resume || '';
+      f.cover.value = app?.cover || '';
+      $('#modalApply').classList.remove('hidden');
+    }
+    function closeApply(){ $('#modalApply').classList.add('hidden'); }
+
+    // --- Actions ---
+    function toggleSave(jobId) {
+      if (state.bookmarks.has(jobId)) {
+        state.bookmarks.delete(jobId);
+        toast('Removed from saved', 'default');
+      } else {
+        state.bookmarks.add(jobId);
+        toast('Saved job', 'success');
+      }
+      renderAll();
+    }
+
+    function deleteJob(jobId) {
+      const isCustom = state.jobsCustom.some(j => j.id === jobId);
+      if (isCustom) {
+        if (!confirm('Delete this job posting?')) return;
+        state.jobsCustom = state.jobsCustom.filter(j => j.id !== jobId);
+        toast('Deleted job', 'danger');
+      } else {
+        if (!confirm('Hide this fetched job?')) return;
+        state.jobsHidden.add(jobId);
+        toast('Hidden from list', 'danger');
+      }
+      // Clean associated artifacts
+      state.bookmarks.delete(jobId);
+      delete state.applications[jobId];
+      renderAll();
+    }
+
+    // --- Drawers (Saved / Applications) ---
+    function openDrawer(mode='saved') {
+      state.view = mode;
+      $('#drawerTitle').textContent = mode === 'saved' ? 'Saved Jobs' : 'My Applications';
+      const list = applyFilters(getAllJobs());
+      const content = list.map(j => {
+        const app = state.applications[j.id];
+        return `
+          <div class="soft-card rounded-xl p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="font-semibold">${escapeHTML(j.title)}</div>
+                <div class="text-slate-300 text-sm">${escapeHTML(j.company)} • ${escapeHTML(j.location || 'Remote')}</div>
+                ${mode === 'applications' && app ? `
+                  <div class="mt-2 text-xs text-slate-300">Applied on ${new Date(app.date).toLocaleDateString()}</div>
+                ` : ''}
+              </div>
+              <div class="flex gap-2">
+                <button data-open="${j.id}" class="btn rounded-lg px-3 py-2 bg-white/5 hover:bg-white/10 text-sm">Open</button>
+                ${mode === 'saved' ? `<button data-unsave="${j.id}" class="btn rounded-lg px-3 py-2 bg-yellow-500/20 hover:bg-yellow-500/30 text-yellow-100 text-sm">Unsave</button>` : ''}
+                ${mode === 'applications' ? `<button data-withdraw="${j.id}" class="btn rounded-lg px-3 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 text-sm">Withdraw</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('') || `<p class="text-slate-300">Nothing here yet.</p>`;
+      $('#drawerContent').innerHTML = content;
+      $('#drawerOverlay').classList.remove('hidden');
+      $('#drawer').classList.remove('hidden');
+
+      // Events
+      $('#drawerContent').querySelectorAll('[data-open]').forEach(b => {
+        b.addEventListener('click', () => {
+          const job = getAllJobs().find(x => x.id === b.getAttribute('data-open'));
+          openDetails(job);
+        });
+      });
+      $('#drawerContent').querySelectorAll('[data-unsave]').forEach(b => {
+        b.addEventListener('click', () => {
+          toggleSave(b.getAttribute('data-unsave'));
+        });
+      });
+      $('#drawerContent').querySelectorAll('[data-withdraw]').forEach(b => {
+        b.addEventListener('click', () => {
+          const id = b.getAttribute('data-withdraw');
+          if (!confirm('Withdraw your application?')) return;
+          delete state.applications[id];
+          toast('Application withdrawn', 'danger');
+          renderAll();
+          openDrawer('applications');
+        });
+      });
+    }
+    function closeDrawer() {
+      state.view = 'all';
+      $('#drawerOverlay').classList.add('hidden');
+      $('#drawer').classList.add('hidden');
+      renderAll();
+    }
+
+    // --- Escape helper for HTML text nodes ---
+    function escapeHTML(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    // --- Event Wiring ---
+    function wireEvents() {
+      // Role switch
+      $('#btnSeeker').addEventListener('click', () => { state.role = 'seeker'; state.view='all'; state.page=1; renderAll(); });
+      $('#btnRecruiter').addEventListener('click', () => { state.role = 'recruiter'; state.view='all'; state.page=1; renderAll(); });
+
+      // Search
+      let t;
+      $('#searchInput').addEventListener('input', (e) => {
+        clearTimeout(t);
+        t = setTimeout(() => { state.query = e.target.value.trim(); state.page = 1; renderAll(); }, 200);
+      });
+
+      // Filters
+      $('#typeFilter').addEventListener('change', (e) => { state.type = e.target.value; state.page = 1; renderAll(); });
+      $('#sortSelect').addEventListener('change', (e) => { state.sort = e.target.value; renderAll(); });
+
+      // Clear
+      $('#btnClear').addEventListener('click', () => {
+        state.query = ''; $('#searchInput').value = '';
+        state.type = ''; $('#typeFilter').value = '';
+        state.sort = 'date_desc'; $('#sortSelect').value = 'date_desc';
+        state.view = 'all'; state.page = 1;
+        renderAll();
+      });
+
+      // Saved / Applications
+      $('#btnSaved').addEventListener('click', () => openDrawer('saved'));
+      $('#btnApplications').addEventListener('click', () => openDrawer('applications'));
+      $('#drawerOverlay').addEventListener('click', closeDrawer);
+      $('#closeDrawer').addEventListener('click', closeDrawer);
+
+      // Add job modal
+      $('#btnAddJob').addEventListener('click', () => openJobForm());
+      $('#closeJobModal').addEventListener('click', closeJobForm);
+      $('#cancelJob').addEventListener('click', closeJobForm);
+      $('#jobForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const f = e.currentTarget;
+        const payload = {
+          id: state.editJobId || uid(),
+          title: f.title.value.trim(),
+          company: f.company.value.trim(),
+          location: f.location.value.trim(),
+          type: f.type.value,
+          salary: f.salary.value.trim(),
+          postedAt: f.postedAt.value ? new Date(f.postedAt.value).toISOString() : new Date().toISOString(),
+          description: f.description.value.trim(),
+          skills: f.skills.value.split(',').map(s=>s.trim()).filter(Boolean),
+          source: 'custom'
+        };
+        if (state.editJobId) {
+          state.jobsCustom = state.jobsCustom.map(j => j.id === state.editJobId ? payload : j);
+          toast('Job updated', 'success');
+        } else {
+          state.jobsCustom.unshift(payload);
+          toast('Job posted', 'success');
+        }
+        closeJobForm();
+        state.page = 1;
+        renderAll();
+      });
+
+      // Details modal
+      $('#closeDetails').addEventListener('click', closeDetails);
+      $('#detailsSave').addEventListener('click', () => {
+        if (!state.selectedJob) return;
+        toggleSave(state.selectedJob.id);
+        openDetails(state.selectedJob);
+      });
+      $('#detailsApply').addEventListener('click', () => {
+        if (!state.selectedJob) return;
+        openApply(state.selectedJob);
+      });
+
+      // Apply modal
+      $('#closeApplyModal').addEventListener('click', closeApply);
+      $('#cancelApply').addEventListener('click', closeApply);
+      $('#applyForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.selectedJob) return;
+        const f = e.currentTarget;
+        state.applications[state.selectedJob.id] = {
+          name: f.name.value.trim(),
+          email: f.email.value.trim(),
+          resume: f.resume.value.trim(),
+          cover: f.cover.value.trim(),
+          date: new Date().toISOString()
+        };
+        toast('Application submitted', 'success');
+        closeApply();
+        renderAll();
+      });
+
+      // Reset Demo Data
+      $('#btnReset').addEventListener('click', () => {
+        if (!confirm('Reset local demo data? This removes posted jobs, hidden jobs, saved jobs, and applications.')) return;
+        state.jobsCustom = [];
+        state.jobsHidden = new Set();
+        state.bookmarks = new Set();
+        state.applications = {};
+        state.page = 1;
+        toast('Demo data reset', 'danger');
+        renderAll();
+      });
+
+      // Load more
+      $('#btnLoadMore').addEventListener('click', () => {
+        state.page += 1;
+        renderAll();
+      });
+    }
+
+    // --- Init ---
+    (function init() {
+      wireEvents();
+      renderAll();
+      loadJobs();
+    })();
+
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9832378046c53b2e',t:'MTc1ODU0ODQ1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
